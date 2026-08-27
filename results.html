@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WAR CLAN - Result</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #080808;
+            color: white;
+        }
+
+        .topbar {
+            padding: 18px 25px;
+            background: #101010;
+            border-bottom: 1px solid #292929;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .back {
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 800px;
+            margin: 30px auto;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title h1 {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .title p {
+            color: #777;
+        }
+
+        .box {
+            background: #151515;
+            border: 1px solid #292929;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .box h2 {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 22px;
+            border-radius: 9px;
+            border: 1px solid #333;
+            background: #0c0c0c;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .upload {
+            border: 2px dashed #444;
+            border-radius: 12px;
+            padding: 30px 15px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .upload:hover {
+            border-color: #777;
+            background: #101010;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .upload p {
+            color: #888;
+            margin-top: 7px;
+            font-size: 13px;
+        }
+
+        #screenshot {
+            display: none;
+        }
+
+        #preview {
+            display: none;
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: #000;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: white;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #ddd;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #message {
+            min-height: 22px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .result {
+            padding: 16px;
+            background: #0e0e0e;
+            border: 1px solid #292929;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .result-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .pending {
+            color: #ffcc55;
+            font-size: 13px;
+        }
+
+        .approved {
+            color: #55ff55;
+            font-size: 13px;
+        }
+
+        .rejected {
+            color: #ff5555;
+            font-size: 13px;
+        }
+
+        .empty {
+            color: #777;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .note {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="logo">
+        WAR
+    </div>
+
+    <div class="back" onclick="goDashboard()">
+        ← Dashboard
+    </div>
+
+</header>
+
+
+<main class="container">
+
+    <div class="title">
+
+        <h1>⚽ SUBMIT RESULT</h1>
+
+        <p>
+            Send your eFootball match screenshot
+        </p>
+
+    </div>
+
+
+    <!-- SUBMIT -->
+
+    <div class="box">
+
+        <h2>📸 Send Match Result</h2>
+
+        <label>
+            Opponent
+        </label>
+
+        <select id="opponent">
+
+            <option value="">
+                Loading players...
+            </option>
+
+        </select>
+
+
+        <label>
+            eFootball Screenshot
+        </label>
+
+
+        <label class="upload" for="screenshot">
+
+            <div class="upload-icon">
+                📸
+            </div>
+
+            <strong>
+                Choose Screenshot
+            </strong>
+
+            <p>
+                Upload the screenshot showing the final score
+            </p>
+
+        </label>
+
+
+        <input
+            type="file"
+            id="screenshot"
+            accept="image/*"
+        >
+
+
+        <img
+            id="preview"
+            alt="Screenshot preview"
+        >
+
+
+        <button id="submitBtn">
+            SEND RESULT
+        </button>
+
+
+        <p id="message"></p>
+
+
+        <p class="note">
+            ما تدخل حتى نتيجة بيدك.
+            النتيجة غادي تتراجع من طرف Admin اعتماداً على Screenshot.
+        </p>
+
+    </div>
+
+
+    <!-- MY SUBMISSIONS -->
+
+    <div class="box">
+
+        <h2>
+            📋 My Submissions
+        </h2>
+
+        <div id="results">
+
+            <div class="empty">
+                Loading...
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<script type="module">
+
+    // =========================================
+    // FIREBASE
+    // =========================================
+
+    import {
+        initializeApp
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+
+
+    import {
+        getAuth,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+
+    import {
+        getFirestore,
+        collection,
+        getDocs,
+        addDoc,
+        query,
+        where,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+
+    import {
+        getStorage,
+        ref,
+        uploadBytes,
+        getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-storage.js";
+
+
+    // =========================================
+    // FIREBASE CONFIG
+    // =========================================
+
+    const firebaseConfig = {
+
+        apiKey: "AIzaSyC9aGDaQe7ZW3RbJTvKXpBd03_NksKtupw",
+
+        authDomain: "war-clan-b6bc1.firebaseapp.com",
+
+        projectId: "war-clan-b6bc1",
+
+        storageBucket: "war-clan-b6bc1.firebasestorage.app",
+
+        messagingSenderId: "628328045014",
+
+        appId: "1:628328045014:web:88b4030e29f536e4afac77",
+
+        measurementId: "G-NXV3EJJRZE"
+
+    };
+
+
+    const app =
+        initializeApp(firebaseConfig);
+
+
+    const auth =
+        getAuth(app);
+
+
+    const db =
+        getFirestore(app);
+
+
+    const storage =
+        getStorage(app);
+
+
+    // =========================================
+    // ELEMENTS
+    // =========================================
+
+    const opponent =
+        document.getElementById("opponent");
+
+    const screenshot =
+        document.getElementById("screenshot");
+
+    const preview =
+        document.getElementById("preview");
+
+    const submitBtn =
+        document.getElementById("submitBtn");
+
+    const message =
+        document.getElementById("message");
+
+    const results =
+        document.getElementById("results");
+
+
+    let currentUser = null;
+
+    let currentPlayer = null;
+
+
+    // =========================================
+    // AUTH
+    // =========================================
+
+    onAuthStateChanged(auth, async (user) => {
+
+        if (!user) {
+
+            window.location.href =
+                "index.html";
+
+            return;
+        }
+
+
+        currentUser = user;
+
+
+        await loadCurrentPlayer();
+
+        await loadOpponents();
+
+        await loadMyResults();
+
+    });
+
+
+    // =========================================
+    // CURRENT PLAYER
+    // =========================================
+
+    async function loadCurrentPlayer() {
+
+        try {
+
+            const playerRef =
+                collection(db, "players");
+
+
+            const snapshot =
+                await getDocs(playerRef);
+
+
+            snapshot.forEach((docSnap) => {
+
+                if (
+                    docSnap.id ===
+                    currentUser.uid
+                ) {
+
+                    currentPlayer = {
+
+                        uid: docSnap.id,
+
+                        ...docSnap.data()
+
+                    };
+
+                }
+
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    // =========================================
+    // LOAD OPPONENTS
+    // =========================================
+
+    async function loadOpponents() {
+
+        try {
+
+            const snapshot =
+                await getDocs(
+                    collection(db, "players")
+                );
+
+
+            opponent.innerHTML = `
+                <option value="">
+                    Select opponent
+                </option>
+            `;
+
+
+            snapshot.forEach((docSnap) => {
+
+                if (
+                    docSnap.id ===
+                    currentUser.uid
+                ) {
+                    return;
+                }
+
+
+                const data =
+                    docSnap.data();
+
+
+                const option =
+                    document.createElement("option");
+
+
+                option.value =
+                    docSnap.id;
+
+
+                option.textContent =
+                    data.name || "Unknown";
+
+
+                opponent.appendChild(option);
+
+            });
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            opponent.innerHTML = `
+                <option value="">
+                    Error loading players
+                </option>
+            `;
+
+        }
+
+    }
+
+
+    // =========================================
+    // IMAGE PREVIEW
+    // =========================================
+
+    screenshot.addEventListener(
+        "change",
+        () => {
+
+            const file =
+                screenshot.files[0];
+
+
+            if (!file) {
+
+                preview.style.display =
+                    "none";
+
+                return;
+            }
+
+
+            if (!file.type.startsWith("image/")) {
+
+                showMessage(
+                    "اختار صورة صحيحة."
+                );
+
+                screenshot.value = "";
+
+                return;
+            }
+
+
+            const reader =
+                new FileReader();
+
+
+            reader.onload =
+                function (event) {
+
+                    preview.src =
+                        event.target.result;
+
+                    preview.style.display =
+                        "block";
+
+                };
+
+
+            reader.readAsDataURL(file);
+
+        }
+    );
+
+
+    // =========================================
+    // SUBMIT RESULT
+    // =========================================
+
+    submitBtn.addEventListener(
+        "click",
+        async () => {
+
+            if (!currentUser) {
+
+                showMessage(
+                    "خاصك تكون داخل للحساب."
+                );
+
+                return;
+            }
+
+
+            if (!currentPlayer) {
+
+                showMessage(
+                    "بيانات اللاعب مازال ما تحملاتش."
+                );
+
+                return;
+            }
+
+
+            const opponentUID =
+                opponent.value;
+
+
+            const file =
+                screenshot.files[0];
+
+
+            if (!opponentUID) {
+
+                showMessage(
+                    "اختار الخصم."
+                );
+
+                return;
+            }
+
+
+            if (!file) {
+
+                showMessage(
+                    "خاصك ترفع Screenshot ديال الماتش."
+                );
+
+                return;
+            }
+
+
+            if (!file.type.startsWith("image/")) {
+
+                showMessage(
+                    "الملف خاصو يكون صورة."
+                );
+
+                return;
+            }
+
+
+            submitBtn.disabled =
+                true;
+
+            submitBtn.textContent =
+                "UPLOADING...";
+
+
+            try {
+
+                // =================================
+                // GET OPPONENT NAME
+                // =================================
+
+                let opponentName =
+                    "Unknown";
+
+
+                const playersSnapshot =
+                    await getDocs(
+                        collection(db, "players")
+                    );
+
+
+                playersSnapshot.forEach(
+                    (docSnap) => {
+
+                        if (
+                            docSnap.id ===
+                            opponentUID
+                        ) {
+
+                            opponentName =
+                                docSnap.data().name ||
+                                "Unknown";
+
+                        }
+
+                    }
+                );
+
+
+                // =================================
+                // CREATE UNIQUE IMAGE NAME
+                // =================================
+
+                const imageName =
+                    Date.now() +
+                    "_" +
+                    currentUser.uid +
+                    "_" +
+                    file.name;
+
+
+                const imageRef =
+                    ref(
+                        storage,
+                        "match-screenshots/" +
+                        imageName
+                    );
+
+
+                // =================================
+                // UPLOAD IMAGE
+                // =================================
+
+                await uploadBytes(
+                    imageRef,
+                    file
+                );
+
+
+                // =================================
+                // GET IMAGE URL
+                // =================================
+
+                const screenshotURL =
+                    await getDownloadURL(
+                        imageRef
+                    );
+
+
+                submitBtn.textContent =
+                    "SENDING RESULT...";
+
+
+                // =================================
+                // SAVE RESULT
+                // =================================
+
+                await addDoc(
+                    collection(db, "results"),
+                    {
+
+                        playerUID:
+                            currentUser.uid,
+
+                        playerName:
+                            currentPlayer.name,
+
+                        opponentUID:
+                            opponentUID,
+
+                        opponentName:
+                            opponentName,
+
+                        screenshotURL:
+                            screenshotURL,
+
+                        status:
+                            "pending",
+
+                        createdAt:
+                            serverTimestamp()
+
+                    }
+                );
+
+
+                // =================================
+                // SUCCESS
+                // =================================
+
+                showMessage(
+                    "Screenshot تصيفطات للـAdmin بنجاح ✅",
+                    true
+                );
+
+
+                opponent.value =
+                    "";
+
+                screenshot.value =
+                    "";
+
+                preview.src =
+                    "";
+
+                preview.style.display =
+                    "none";
+
+
+                await loadMyResults();
+
+
+            } catch (error) {
+
+                console.error(
+                    "UPLOAD ERROR:",
+                    error
+                );
+
+
+                showMessage(
+                    "وقع مشكل فإرسال Screenshot ❌"
+                );
+
+            }
+
+
+            submitBtn.disabled =
+                false;
+
+            submitBtn.textContent =
+                "SEND RESULT";
+
+        }
+    );
+
+
+    // =========================================
+    // LOAD MY RESULTS
+    // =========================================
+
+    async function loadMyResults() {
+
+        if (!currentUser) {
+            return;
+        }
+
+
+        try {
+
+            const snapshot =
+                await getDocs(
+                    query(
+                        collection(db, "results"),
+                        where(
+                            "playerUID",
+                            "==",
+                            currentUser.uid
+                        )
+                    )
+                );
+
+
+            if (snapshot.empty) {
+
+                results.innerHTML = `
+                    <div class="empty">
+                        مازال ما صيفطتي حتى نتيجة.
+                    </div>
+                `;
+
+                return;
+
+            }
+
+
+            results.innerHTML =
+                "";
+
+
+            const list = [];
+
+
+            snapshot.forEach((docSnap) => {
+
+                list.push({
+
+                    id:
+                        docSnap.id,
+
+                    ...docSnap.data()
+
+                });
+
+            });
+
+
+            list.reverse();
+
+
+            list.forEach((item) => {
+
+                const div =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                div.className =
+                    "result";
+
+
+                let statusClass =
+                    "pending";
+
+
+                let statusText =
+                    "⏳ Pending";
+
+
+                if (
+                    item.status ===
+                    "approved"
+                ) {
+
+                    statusClass =
+                        "approved";
+
+                    statusText =
+                        "✅ Approved";
+
+                }
+
+
+                if (
+                    item.status ===
+                    "rejected"
+                ) {
+
+                    statusClass =
+                        "rejected";
+
+                    statusText =
+                        "❌ Rejected";
+
+                }
+
+
+                div.innerHTML = `
+
+                    <div class="result-top">
+
+                        <strong>
+                            vs ${escapeHTML(
+                                item.opponentName ||
+                                "Unknown"
+                            )}
+                        </strong>
+
+                        <span class="${statusClass}">
+                            ${statusText}
+                        </span>
+
+                    </div>
+
+                    <div style="color:#777;">
+                        📸 Screenshot submitted
+                    </div>
+
+                `;
+
+
+                results.appendChild(
+                    div
+                );
+
+            });
+
+
+        } catch (error) {
+
+            console.error(error);
+
+
+            results.innerHTML = `
+                <div class="empty">
+                    وقع مشكل فتحميل النتائج ❌
+                </div>
+            `;
+
+        }
+
+    }
+
+
+    // =========================================
+    // MESSAGE
+    // =========================================
+
+    function showMessage(
+        text,
+        success = false
+    ) {
+
+        message.textContent =
+            text;
+
+        message.style.color =
+            success
+                ? "#55ff55"
+                : "#ff5555";
+
+    }
+
+
+    // =========================================
+    // ESCAPE HTML
+    // =========================================
+
+    function escapeHTML(text) {
+
+        return String(text)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+
+    }
+
+
+    // =========================================
+    // DASHBOARD
+    // =========================================
+
+    window.goDashboard = function () {
+
+        window.location.href =
+            "dashboard.html";
+
+    };
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>WAR CLAN - Admin</title>
+
+    <!-- TESSERACT OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #080808;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: #111;
+            border-bottom: 1px solid #292929;
+            padding: 18px 25px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .admin-text {
+            color: #aaa;
+        }
+
+        .container {
+            width: 94%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .login-box {
+            width: 92%;
+            max-width: 420px;
+            margin: 80px auto;
+
+            background: #151515;
+            border: 1px solid #292929;
+            border-radius: 15px;
+
+            padding: 30px;
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .login-title h1 {
+            font-size: 42px;
+            letter-spacing: 4px;
+        }
+
+        .login-title p {
+            color: #777;
+            margin-top: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+
+            border-radius: 9px;
+            border: 1px solid #333;
+
+            background: #0b0b0b;
+            color: white;
+
+            outline: none;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+
+            padding: 12px 16px;
+
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            background: white;
+            color: black;
+            padding: 14px;
+        }
+
+        .login-button:hover {
+            background: #ddd;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            min-height: 20px;
+        }
+
+        #adminPanel {
+            display: none;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title h1 {
+            font-size: 35px;
+        }
+
+        .title p {
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: #151515;
+
+            border: 1px solid #292929;
+            border-radius: 12px;
+
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .stat-name {
+            color: #777;
+        }
+
+        .box {
+            background: #151515;
+
+            border: 1px solid #292929;
+            border-radius: 15px;
+
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .box h2 {
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            background: #252525;
+            color: white;
+        }
+
+        .tab.active {
+            background: white;
+            color: black;
+        }
+
+        .result-card {
+            background: #0d0d0d;
+
+            border: 1px solid #292929;
+            border-radius: 12px;
+
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+
+        .result-header {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .players-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #ffcc55;
+        }
+
+        .approved {
+            color: #55ff55;
+        }
+
+        .rejected {
+            color: #ff5555;
+        }
+
+        .screenshot {
+            width: 100%;
+            max-height: 500px;
+
+            object-fit: contain;
+            background: black;
+
+            border-radius: 10px;
+            margin: 10px 0 15px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .actions button {
+            flex: 1;
+            min-width: 110px;
+        }
+
+        .accept {
+            background: #277a3c;
+            color: white;
+        }
+
+        .reject {
+            background: #9a731d;
+            color: white;
+        }
+
+        .delete {
+            background: #b83232;
+            color: white;
+        }
+
+        .logout {
+            background: #292929;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .player-card {
+            background: #0d0d0d;
+
+            border: 1px solid #292929;
+            border-radius: 12px;
+
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+        .player-header {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .player-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .player-info {
+            color: #aaa;
+            line-height: 1.8;
+        }
+
+        .points {
+            color: #55ff55;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 25px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 700px) {
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .result-header,
+            .player-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .actions button {
+                min-width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================
+     ADMIN LOGIN
+===================================== -->
+
+<div id="loginScreen">
+
+    <div class="login-box">
+
+        <div class="login-title">
+
+            <h1>WAR</h1>
+
+            <p>
+                ADMIN PANEL
+            </p>
+
+        </div>
+
+
+        <input
+            type="password"
+            id="adminPassword"
+            placeholder="Admin Password"
+        >
+
+
+        <button
+            class="login-button"
+            id="loginButton"
+        >
+            LOGIN
+        </button>
+
+
+        <div
+            class="message"
+            id="loginMessage"
+        ></div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================
+     ADMIN PANEL
+===================================== -->
+
+<div id="adminPanel">
+
+
+    <header class="topbar">
+
+        <div class="logo">
+            WAR
+        </div>
+
+
+        <div>
+
+            <span class="admin-text">
+                🛡️ ADMIN
+            </span>
+
+
+            <button
+                class="logout"
+                id="logoutButton"
+            >
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+
+    <main class="container">
+
+
+        <div class="title">
+
+            <h1>
+                🛡️ WAR ADMIN
+            </h1>
+
+            <p>
+                Tournament Control Panel
+            </p>
+
+        </div>
+
+
+
+        <!-- =================================
+             STATISTICS
+        ================================== -->
+
+        <div class="stats">
+
+
+            <div class="stat">
+
+                <span
+                    class="stat-number"
+                    id="playersCount"
+                >
+                    0
+                </span>
+
+                <span class="stat-name">
+                    Players
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span
+                    class="stat-number"
+                    id="pendingCount"
+                >
+                    0
+                </span>
+
+                <span class="stat-name">
+                    Pending Results
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span
+                    class="stat-number"
+                    id="approvedCount"
+                >
+                    0
+                </span>
+
+                <span class="stat-name">
+                    Approved Results
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================
+             TABS
+        ================================== -->
+
+        <div class="tabs">
+
+            <button
+                class="tab active"
+                id="resultsTab"
+            >
+                📸 RESULTS
+            </button>
+
+
+            <button
+                class="tab"
+                id="playersTab"
+            >
+                👥 PLAYERS
+            </button>
+
+        </div>
+
+
+
+        <!-- =================================
+             RESULTS
+        ================================== -->
+
+        <section
+            class="box"
+            id="resultsSection"
+        >
+
+            <h2>
+                📸 Match Results
+            </h2>
+
+
+            <div id="resultsList">
+
+                <div class="empty">
+                    Loading...
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================
+             PLAYERS
+        ================================== -->
+
+        <section
+            class="box hidden"
+            id="playersSection"
+        >
+
+            <h2>
+                👥 Players Ranking
+            </h2>
+
+
+            <div id="playersList">
+
+                <div class="empty">
+                    Loading...
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- =====================================
+     JAVASCRIPT
+===================================== -->
+
+<script type="module">
+
+
+// =====================================
+// FIREBASE
+// =====================================
+
+import {
+    initializeApp
+}
+from
+"https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+
+
+import {
+    getFirestore,
+    collection,
+    getDocs,
+    doc,
+    getDoc,
+    updateDoc,
+    deleteDoc,
+    increment
+}
+from
+"https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+
+
+const firebaseConfig = {
+
+    apiKey:
+    "AIzaSyC9aGDaQe7ZW3RbJTvKXpBd03_NksKtupw",
+
+    authDomain:
+    "war-clan-b6bc1.firebaseapp.com",
+
+    projectId:
+    "war-clan-b6bc1",
+
+    storageBucket:
+    "war-clan-b6bc1.firebasestorage.app",
+
+    messagingSenderId:
+    "628328045014",
+
+    appId:
+    "1:628328045014:web:88b4030e29f536e4afac77",
+
+    measurementId:
+    "G-NXV3EJJRZE"
+
+};
+
+
+const app =
+    initializeApp(firebaseConfig);
+
+
+const db =
+    getFirestore(app);
+
+
+
+// =====================================
+// ADMIN PASSWORD
+// =====================================
+
+const ADMIN_PASSWORD =
+    "Wolfe war34";
+
+
+
+// =====================================
+// ELEMENTS
+// =====================================
+
+const loginScreen =
+    document.getElementById(
+        "loginScreen"
+    );
+
+
+const adminPanel =
+    document.getElementById(
+        "adminPanel"
+    );
+
+
+const adminPassword =
+    document.getElementById(
+        "adminPassword"
+    );
+
+
+const loginButton =
+    document.getElementById(
+        "loginButton"
+    );
+
+
+const loginMessage =
+    document.getElementById(
+        "loginMessage"
+    );
+
+
+const logoutButton =
+    document.getElementById(
+        "logoutButton"
+    );
+
+
+const resultsList =
+    document.getElementById(
+        "resultsList"
+    );
+
+
+const playersList =
+    document.getElementById(
+        "playersList"
+    );
+
+
+const playersCount =
+    document.getElementById(
+        "playersCount"
+    );
+
+
+const pendingCount =
+    document.getElementById(
+        "pendingCount"
+    );
+
+
+const approvedCount =
+    document.getElementById(
+        "approvedCount"
+    );
+
+
+
+// =====================================
+// LOGIN
+// =====================================
+
+loginButton.addEventListener(
+    "click",
+    async () => {
+
+        const password =
+            adminPassword.value.trim();
+
+
+        if (!password) {
+
+            loginMessage.textContent =
+                "دخل Admin Password.";
+
+            loginMessage.style.color =
+                "#ff5555";
+
+            return;
+        }
+
+
+        if (
+            password !==
+            ADMIN_PASSWORD
+        ) {
+
+            loginMessage.textContent =
+                "Admin Password غلط ❌";
+
+            loginMessage.style.color =
+                "#ff5555";
+
+            return;
+        }
+
+
+        loginMessage.textContent =
+            "";
+
+
+        loginScreen.style.display =
+            "none";
+
+
+        adminPanel.style.display =
+            "block";
+
+
+        await loadData();
+
+    }
+);
+
+
+
+// =====================================
+// ENTER KEY
+// =====================================
+
+adminPassword.addEventListener(
+    "keydown",
+    (event) => {
+
+        if (
+            event.key ===
+            "Enter"
+        ) {
+
+            loginButton.click();
+
+        }
+
+    }
+);
+
+
+
+// =====================================
+// LOGOUT
+// =====================================
+
+logoutButton.addEventListener(
+    "click",
+    () => {
+
+        adminPanel.style.display =
+            "none";
+
+
+        loginScreen.style.display =
+            "block";
+
+
+        adminPassword.value =
+            "";
+
+
+        loginMessage.textContent =
+            "";
+
+    }
+);
+
+
+
+// =====================================
+// LOAD DATA
+// =====================================
+
+async function loadData() {
+
+    await loadPlayers();
+
+    await loadResults();
+
+}
+
+
+
+// =====================================
+// LOAD PLAYERS
+// =====================================
+
+async function loadPlayers() {
+
+    try {
+
+        const snapshot =
+            await getDocs(
+                collection(
+                    db,
+                    "players"
+                )
+            );
+
+
+        playersCount.textContent =
+            snapshot.size;
+
+
+        const players = [];
+
+
+        snapshot.forEach(
+            (playerDoc) => {
+
+                players.push({
+
+                    id:
+                        playerDoc.id,
+
+                    ...playerDoc.data()
+
+                });
+
+            }
+        );
+
+
+        players.sort(
+            (a, b) => {
+
+                const pointsA =
+                    Number(
+                        a.points || 0
+                    );
+
+
+                const pointsB =
+                    Number(
+                        b.points || 0
+                    );
+
+
+                return pointsB -
+                       pointsA;
+
+            }
+        );
+
+
+        playersList.innerHTML =
+            "";
+
+
+        if (
+            players.length === 0
+        ) {
+
+            playersList.innerHTML = `
+                <div class="empty">
+                    ما كاين حتى لاعب.
+                </div>
+            `;
+
+            return;
+        }
+
+
+        players.forEach(
+            (player, index) => {
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "player-card";
+
+
+                card.innerHTML = `
+
+                    <div class="player-header">
+
+                        <div class="player-name">
+
+                            #${index + 1}
+                            👤
+                            ${escapeHTML(
+                                player.name ||
+                                "Unknown"
+                            )}
+
+                        </div>
+
+
+                        <button
+                            class="delete"
+                            data-delete-player="${player.id}"
+                        >
+                            🗑️ DELETE
+                        </button>
+
+                    </div>
+
+
+                    <div class="player-info">
+
+                        🏆 Points:
+
+                        <span class="points">
+                            ${Number(
+                                player.points || 0
+                            )}
+                        </span>
+
+                        <br>
+
+                        🟢 Wins:
+                        ${Number(
+                            player.wins || 0
+                        )}
+
+                        <br>
+
+                        🤝 Draws:
+                        ${Number(
+                            player.draws || 0
+                        )}
+
+                        <br>
+
+                        🔴 Losses:
+                        ${Number(
+                            player.losses || 0
+                        )}
+
+                    </div>
+
+                `;
+
+
+                playersList.appendChild(
+                    card
+                );
+
+            }
+        );
+
+
+        document
+            .querySelectorAll(
+                "[data-delete-player]"
+            )
+            .forEach(
+                (button) => {
+
+                    button.addEventListener(
+                        "click",
+                        () => {
+
+                            deletePlayer(
+                                button.dataset
+                                    .deletePlayer
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+
+        playersList.innerHTML = `
+            <div class="empty">
+                وقع مشكل فتحميل اللاعبين ❌
+            </div>
+        `;
+
+    }
+
+}
+
+
+
+// =====================================
+// LOAD RESULTS
+// =====================================
+
+async function loadResults() {
+
+    try {
+
+        const snapshot =
+            await getDocs(
+                collection(
+                    db,
+                    "results"
+                )
+            );
+
+
+        let pending =
+            0;
+
+
+        let approved =
+            0;
+
+
+        snapshot.forEach(
+            (resultDoc) => {
+
+                const data =
+                    resultDoc.data();
+
+
+                if (
+                    data.status ===
+                    "pending"
+                ) {
+
+                    pending++;
+
+                }
+
+
+                if (
+                    data.status ===
+                    "approved"
+                ) {
+
+                    approved++;
+
+                }
+
+            }
+        );
+
+
+        pendingCount.textContent =
+            pending;
+
+
+        approvedCount.textContent =
+            approved;
+
+
+        resultsList.innerHTML =
+            "";
+
+
+        if (
+            snapshot.empty
+        ) {
+
+            resultsList.innerHTML = `
+                <div class="empty">
+                    ما كايناش نتائج.
+                </div>
+            `;
+
+            return;
+        }
+
+
+        const results = [];
+
+
+        snapshot.forEach(
+            (resultDoc) => {
+
+                results.push({
+
+                    id:
+                        resultDoc.id,
+
+                    ...resultDoc.data()
+
+                });
+
+            }
+        );
+
+
+        results.reverse();
+
+
+        results.forEach(
+            (result) => {
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "result-card";
+
+
+                let statusClass =
+                    "pending";
+
+
+                let statusText =
+                    "⏳ Pending";
+
+
+                if (
+                    result.status ===
+                    "approved"
+                ) {
+
+                    statusClass =
+                        "approved";
+
+
+                    statusText =
+                        "✅ Approved";
+
+                }
+
+
+                if (
+                    result.status ===
+                    "rejected"
+                ) {
+
+                    statusClass =
+                        "rejected";
+
+
+                    statusText =
+                        "❌ Rejected";
+
+                }
+
+
+                card.innerHTML = `
+
+                    <div class="result-header">
+
+                        <div class="players-name">
+
+                            ${escapeHTML(
+                                result.playerName ||
+                                "Unknown"
+                            )}
+
+                            ⚔️
+
+                            ${escapeHTML(
+                                result.opponentName ||
+                                "Unknown"
+                            )}
+
+                        </div>
+
+
+                        <div class="${statusClass}">
+                            ${statusText}
+                        </div>
+
+                    </div>
+
+
+                    ${
+                        result.screenshot
+                        ?
+                        `
+                        <img
+                            src="${result.screenshot}"
+                            class="screenshot"
+                            alt="eFootball Screenshot"
+                        >
+                        `
+                        :
+                        `
+                        <div class="empty">
+                            Screenshot ما كايناش
+                        </div>
+                        `
+                    }
+
+
+                    ${
+                        result.score1 !== undefined
+                        ?
+                        `
+                        <div style="
+                            text-align:center;
+                            margin:10px 0;
+                            font-size:22px;
+                            font-weight:bold;
+                        ">
+                            ⚽
+                            ${result.score1}
+                            -
+                            ${result.score2}
+                        </div>
+                        `
+                        :
+                        ""
+                    }
+
+
+                    ${
+                        result.status ===
+                        "approved"
+                        &&
+                        result.pointsPlayer1 !== undefined
+                        ?
+                        `
+                        <div style="
+                            text-align:center;
+                            color:#55ff55;
+                            margin-bottom:12px;
+                        ">
+                            🏆
+                            ${result.playerName}:
+                            +${result.pointsPlayer1}
+                            &nbsp;&nbsp;|&nbsp;&nbsp;
+                            ${result.opponentName}:
+                            +${result.pointsPlayer2}
+                        </div>
+                        `
+                        :
+                        ""
+                    }
+
+
+                    <div class="actions">
+
+                        ${
+                            result.status ===
+                            "pending"
+                            ?
+                            `
+                            <button
+                                class="accept"
+                                data-approve="${result.id}"
+                            >
+                                ✅ ACCEPT
+                            </button>
+
+
+                            <button
+                                class="reject"
+                                data-reject="${result.id}"
+                            >
+                                ❌ REJECT
+                            </button>
+                            `
+                            :
+                            ""
+                        }
+
+
+                        <button
+                            class="delete"
+                            data-delete-result="${result.id}"
+                        >
+                            🗑️ DELETE
+                        </button>
+
+                    </div>
+
+                `;
+
+
+                resultsList.appendChild(
+                    card
+                );
+
+            }
+        );
+
+
+        addResultButtons();
+
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+
+        resultsList.innerHTML = `
+            <div class="empty">
+                وقع مشكل فتحميل النتائج ❌
+            </div>
+        `;
+
+    }
+
+}
+
+
+
+// =====================================
+// RESULT BUTTONS
+// =====================================
+
+function addResultButtons() {
+
+
+    document
+        .querySelectorAll(
+            "[data-approve]"
+        )
+        .forEach(
+            (button) => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        approveResult(
+                            button.dataset
+                                .approve
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+    document
+        .querySelectorAll(
+            "[data-reject]"
+        )
+        .forEach(
+            (button) => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        rejectResult(
+                            button.dataset
+                                .reject
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+    document
+        .querySelectorAll(
+            "[data-delete-result]"
+        )
+        .forEach(
+            (button) => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        deleteResult(
+                            button.dataset
+                                .deleteResult
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+}
+
+
+
+// =====================================
+// OCR + CALCULATE POINTS
+// =====================================
+
+async function approveResult(resultID) {
+
+    try {
+
+        // ==============================
+        // GET RESULT
+        // ==============================
+
+        const resultRef =
+            doc(
+                db,
+                "results",
+                resultID
+            );
+
+
+        const resultSnap =
+            await getDoc(
+                resultRef
+            );
+
+
+        if (
+            !resultSnap.exists()
+        ) {
+
+            alert(
+                "النتيجة ما لقاتش ❌"
+            );
+
+            return;
+        }
+
+
+        const result =
+            resultSnap.data();
+
+
+        // ==============================
+        // PREVENT DOUBLE CALCULATION
+        // ==============================
+
+        if (
+            result.status ===
+            "approved"
+            ||
+            result.calculated ===
+            true
+        ) {
+
+            alert(
+                "هاد النتيجة محسوبة من قبل ⚠️"
+            );
+
+            return;
+        }
+
+
+        if (
+            !result.screenshot
+        ) {
+
+            alert(
+                "ما كايناش Screenshot ❌"
+            );
+
+            return;
+        }
+
+
+        // ==============================
+        // OCR
+        // ==============================
+
+        alert(
+            "⏳ كنقرا السكور من الصورة...\n\n" +
+            "صبر شوية."
+        );
+
+
+        let ocrText = "";
+
+
+        try {
+
+            const worker =
+                await Tesseract.createWorker(
+                    "eng"
+                );
+
+
+            await worker.setParameters({
+
+                tessedit_char_whitelist:
+                    "0123456789:-"
+
+            });
+
+
+            const ret =
+                await worker.recognize(
+                    result.screenshot
+                );
+
+
+            ocrText =
+                ret.data.text || "";
+
+
+            await worker.terminate();
+
+        }
+        catch (ocrError) {
+
+            console.error(
+                "OCR ERROR:",
+                ocrError
+            );
+
+
+            alert(
+                "OCR ما قدرش يقرا الصورة ❌"
+            );
+
+            return;
+
+        }
+
+
+        console.log(
+            "OCR TEXT:",
+            ocrText
+        );
+
+
+        // ==============================
+        // FIND SCORE
+        // ==============================
+
+        let score1 = null;
+        let score2 = null;
+
+
+        /*
+         * أمثلة:
+         *
+         * 0-1
+         * 0 - 1
+         * 4:2
+         * 10 - 3
+         */
+
+        const matches =
+            ocrText.match(
+                /\b(\d{1,2})\s*[-:]\s*(\d{1,2})\b/g
+            );
+
+
+        if (
+            matches &&
+            matches.length > 0
+        ) {
+
+            /*
+             * كنختارو أول Score
+             * واضح لقا OCR.
+             */
+
+            for (
+                const match
+                of matches
+            ) {
+
+                const numbers =
+                    match.match(
+                        /\d{1,2}/g
+                    );
+
+
+                if (
+                    numbers &&
+                    numbers.length >= 2
+                ) {
+
+                    const a =
+                        Number(
+                            numbers[0]
+                        );
+
+
+                    const b =
+                        Number(
+                            numbers[1]
+                        );
+
+
+                    if (
+                        a >= 0 &&
+                        a <= 30 &&
+                        b >= 0 &&
+                        b <= 30
+                    ) {
+
+                        score1 = a;
+                        score2 = b;
+
+                        break;
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+        // ==============================
+        // SECOND METHOD
+        // ==============================
+
+        if (
+            score1 === null
+        ) {
+
+            const allNumbers =
+                ocrText.match(
+                    /\b\d{1,2}\b/g
+                );
+
+
+            if (
+                allNumbers &&
+                allNumbers.length >= 2
+            ) {
+
+                /*
+                 * كنبحثو على جوج أرقام
+                 * ممكن يكونو Score.
+                 */
+
+                for (
+                    let i = 0;
+                    i < allNumbers.length - 1;
+                    i++
+                ) {
+
+                    const a =
+                        Number(
+                            allNumbers[i]
+                        );
+
+
+                    const b =
+                        Number(
+                            allNumbers[i + 1]
+                        );
+
+
+                    if (
+                        a >= 0 &&
+                        a <= 30 &&
+                        b >= 0 &&
+                        b <= 30
+                    ) {
+
+                        score1 = a;
+                        score2 = b;
+
+                        break;
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+        // ==============================
+        // OCR FAILED
+        // ==============================
+
+        if (
+            score1 === null ||
+            score2 === null
+        ) {
+
+            alert(
+                "❌ ما قدرتش نقرا السكور.\n\n" +
+                "تأكد أن Screenshot واضحة."
+            );
+
+
+            console.log(
+                "FULL OCR:",
+                ocrText
+            );
+
+
+            return;
+        }
+
+
+        // ==============================
+        // CALCULATE
+        // ==============================
+
+        let points1 = 0;
+        let points2 = 0;
+
+        let resultType =
+            "";
+
+
+        // DRAW
+        if (
+            score1 ===
+            score2
+        ) {
+
+            points1 = 2;
+            points2 = 2;
+
+            resultType =
+                "draw";
+
+        }
+
+
+        // PLAYER 1 WIN
+        else if (
+            score1 >
+            score2
+        ) {
+
+            const difference =
+                score1 -
+                score2;
+
+
+            if (
+                difference >= 1 &&
+                difference <= 5
+            ) {
+
+                points1 = 5;
+
+            }
+
+            else if (
+                difference >= 6 &&
+                difference <= 10
+            ) {
+
+                points1 = 7;
+
+            }
+
+            else {
+
+                points1 = 10;
+
+            }
+
+
+            resultType =
+                "player1_win";
+
+        }
+
+
+        // PLAYER 2 WIN
+        else {
+
+            const difference =
+                score2 -
+                score1;
+
+
+            if (
+                difference >= 1 &&
+                difference <= 5
+            ) {
+
+                points2 = 5;
+
+            }
+
+            else if (
+                difference >= 6 &&
+                difference <= 10
+            ) {
+
+                points2 = 7;
+
+            }
+
+            else {
+
+                points2 = 10;
+
+            }
+
+
+            resultType =
+                "player2_win";
+
+        }
+
+
+
+        // ==============================
+        // FIND PLAYERS
+        // ==============================
+
+        const playersSnapshot =
+            await getDocs(
+                collection(
+                    db,
+                    "players"
+                )
+            );
+
+
+        let player1Doc =
+            null;
+
+
+        let player2Doc =
+            null;
+
+
+        const playerName =
+            String(
+                result.playerName ||
+                ""
+            )
+            .trim()
+            .toLowerCase();
+
+
+        const opponentName =
+            String(
+                result.opponentName ||
+                ""
+            )
+            .trim()
+            .toLowerCase();
+
+
+        playersSnapshot.forEach(
+            (playerDoc) => {
+
+                const player =
+                    playerDoc.data();
+
+
+                const name =
+                    String(
+                        player.name ||
+                        ""
+                    )
+                    .trim()
+                    .toLowerCase();
+
+
+                if (
+                    name ===
+                    playerName
+                ) {
+
+                    player1Doc =
+                        playerDoc;
+
+                }
+
+
+                if (
+                    name ===
+                    opponentName
+                ) {
+
+                    player2Doc =
+                        playerDoc;
+
+                }
+
+            }
+        );
+
+
+        // PLAYER 1 NOT FOUND
+
+        if (
+            !player1Doc
+        ) {
+
+            alert(
+                "❌ اللاعب الأول ما تلقاش فـ Ranking:\n\n" +
+                result.playerName
+            );
+
+            return;
+        }
+
+
+        // PLAYER 2 NOT FOUND
+
+        if (
+            !player2Doc
+        ) {
+
+            alert(
+                "❌ اللاعب الثاني ما تلقاش فـ Ranking:\n\n" +
+                result.opponentName
+            );
+
+            return;
+        }
+
+
+
+        // ==============================
+        // STATS
+        // ==============================
+
+        let wins1 = 0;
+        let draws1 = 0;
+        let losses1 = 0;
+
+        let wins2 = 0;
+        let draws2 = 0;
+        let losses2 = 0;
+
+
+        if (
+            resultType ===
+            "draw"
+        ) {
+
+            draws1 = 1;
+            draws2 = 1;
+
+        }
+
+
+        else if (
+            resultType ===
+            "player1_win"
+        ) {
+
+            wins1 = 1;
+            losses2 = 1;
+
+        }
+
+
+        else {
+
+            wins2 = 1;
+            losses1 = 1;
+
+        }
+
+
+
+        // ==============================
+        // UPDATE PLAYER 1
+        // ==============================
+
+        await updateDoc(
+            doc(
+                db,
+                "players",
+                player1Doc.id
+            ),
+            {
+
+                points:
+                    increment(
+                        points1
+                    ),
+
+                wins:
+                    increment(
+                        wins1
+                    ),
+
+                draws:
+                    increment(
+                        draws1
+                    ),
+
+                losses:
+                    increment(
+                        losses1
+                    )
+
+            }
+        );
+
+
+
+        // ==============================
+        // UPDATE PLAYER 2
+        // ==============================
+
+        await updateDoc(
+            doc(
+                db,
+                "players",
+                player2Doc.id
+            ),
+            {
+
+                points:
+                    increment(
+                        points2
+                    ),
+
+                wins:
+                    increment(
+                        wins2
+                    ),
+
+                draws:
+                    increment(
+                        draws2
+                    ),
+
+                losses:
+                    increment(
+                        losses2
+                    )
+
+            }
+        );
+
+
+
+        // ==============================
+        // SAVE RESULT
+        // ==============================
+
+        await updateDoc(
+            resultRef,
+            {
+
+                status:
+                    "approved",
+
+                score1:
+                    score1,
+
+                score2:
+                    score2,
+
+                pointsPlayer1:
+                    points1,
+
+                pointsPlayer2:
+                    points2,
+
+                calculated:
+                    true
+
+            }
+        );
+
+
+
+        // ==============================
+        // SUCCESS
+        // ==============================
+
+        alert(
+
+            "✅ النتيجة تقبلات!\n\n" +
+
+            result.playerName +
+            " " +
+            score1 +
+            " - " +
+            score2 +
+            " " +
+            result.opponentName +
+
+            "\n\n" +
+
+            "🏆 " +
+            result.playerName +
+            ": +" +
+            points1 +
+
+            " نقطة\n" +
+
+            "🏆 " +
+            result.opponentName +
+            ": +" +
+            points2 +
+
+            " نقطة"
+
+        );
+
+
+        await loadPlayers();
+
+        await loadResults();
+
+
+    }
+    catch (error) {
+
+        console.error(
+            "APPROVE ERROR:",
+            error
+        );
+
+
+        alert(
+            "❌ وقع مشكل:\n\n" +
+            error.message
+        );
+
+    }
+
+}
+
+
+
+// =====================================
+// REJECT
+// =====================================
+
+async function rejectResult(
+    resultID
+) {
+
+    const confirmReject =
+        confirm(
+            "واش متأكد بغيتي ترفض هاد النتيجة؟"
+        );
+
+
+    if (
+        !confirmReject
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        await updateDoc(
+            doc(
+                db,
+                "results",
+                resultID
+            ),
+            {
+
+                status:
+                    "rejected"
+
+            }
+        );
+
+
+        await loadResults();
+
+    }
+    catch (error) {
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            "وقع مشكل ❌"
+        );
+
+    }
+
+}
+
+
+
+// =====================================
+// DELETE RESULT
+// =====================================
+
+async function deleteResult(
+    resultID
+) {
+
+    const confirmDelete =
+        confirm(
+            "واش متأكد بغيتي تحذف هاد النتيجة؟"
+        );
+
+
+    if (
+        !confirmDelete
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        await deleteDoc(
+            doc(
+                db,
+                "results",
+                resultID
+            )
+        );
+
+
+        await loadResults();
+
+    }
+    catch (error) {
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            "وقع مشكل فالحذف ❌"
+        );
+
+    }
+
+}
+
+
+
+// =====================================
+// DELETE PLAYER
+// =====================================
+
+async function deletePlayer(
+    playerID
+) {
+
+    const confirmDelete =
+        confirm(
+            "واش متأكد بغيتي تحذف هاد اللاعب من Ranking؟"
+        );
+
+
+    if (
+        !confirmDelete
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        await deleteDoc(
+            doc(
+                db,
+                "players",
+                playerID
+            )
+        );
+
+
+        alert(
+            "تحيد اللاعب من Ranking ✅"
+        );
+
+
+        await loadPlayers();
+
+    }
+    catch (error) {
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            "وقع مشكل فحذف اللاعب ❌"
+        );
+
+    }
+
+}
+
+
+
+// =====================================
+// RESULTS TAB
+// =====================================
+
+document
+    .getElementById(
+        "resultsTab"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            document
+                .getElementById(
+                    "resultsTab"
+                )
+                .classList
+                .add("active");
+
+
+            document
+                .getElementById(
+                    "playersTab"
+                )
+                .classList
+                .remove("active");
+
+
+            document
+                .getElementById(
+                    "resultsSection"
+                )
+                .classList
+                .remove("hidden");
+
+
+            document
+                .getElementById(
+                    "playersSection"
+                )
+                .classList
+                .add("hidden");
+
+        }
+    );
+
+
+
+// =====================================
+// PLAYERS TAB
+// =====================================
+
+document
+    .getElementById(
+        "playersTab"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            document
+                .getElementById(
+                    "playersTab"
+                )
+                .classList
+                .add("active");
+
+
+            document
+                .getElementById(
+                    "resultsTab"
+                )
+                .classList
+                .remove("active");
+
+
+            document
+                .getElementById(
+                    "playersSection"
+                )
+                .classList
+                .remove("hidden");
+
+
+            document
+                .getElementById(
+                    "resultsSection"
+                )
+                .classList
+                .add("hidden");
+
+        }
+    );
+
+
+
+// =====================================
+// ESCAPE HTML
+// =====================================
+
+function escapeHTML(text) {
+
+    return String(text)
+
+        .replaceAll(
+            "&",
+            "&amp;"
+        )
+
+        .replaceAll(
+            "<",
+            "&lt;"
+        )
+
+        .replaceAll(
+            ">",
+            "&gt;"
+        )
+
+        .replaceAll(
+            '"',
+            "&quot;"
+        )
+
+        .replaceAll(
+            "'",
+            "&#039;"
+        );
+
+}
+
+</script>
+
+</body>
+
+</html>

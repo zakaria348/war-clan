@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WAR CLAN - Ranking</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #080808;
+            color: white;
+        }
+
+        .topbar {
+            padding: 18px 25px;
+            background: #101010;
+            border-bottom: 1px solid #292929;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .back {
+            color: #aaa;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title h1 {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .title p {
+            color: #777;
+        }
+
+        .ranking {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .player {
+            display: grid;
+            grid-template-columns: 70px 1fr 100px 100px;
+            align-items: center;
+            gap: 10px;
+
+            background: #151515;
+            border: 1px solid #292929;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .position {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .name {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .wins,
+        .points {
+            text-align: center;
+            color: #aaa;
+        }
+
+        .points strong {
+            color: white;
+            font-size: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 40px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #777;
+            padding: 40px;
+        }
+
+        @media (max-width: 600px) {
+
+            .player {
+                grid-template-columns: 45px 1fr 70px 75px;
+                padding: 13px;
+            }
+
+            .position {
+                font-size: 17px;
+            }
+
+            .name {
+                font-size: 14px;
+            }
+
+            .wins,
+            .points {
+                font-size: 12px;
+            }
+
+            .points strong {
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="logo">
+        WAR
+    </div>
+
+    <div class="back" onclick="goBack()">
+        ← Dashboard
+    </div>
+
+</header>
+
+
+<main class="container">
+
+    <div class="title">
+
+        <h1>🏆 WAR RANKING</h1>
+
+        <p>
+            eFOOTBALL CLAN
+        </p>
+
+    </div>
+
+
+    <div id="ranking" class="ranking">
+
+        <div class="loading">
+            Loading ranking...
+        </div>
+
+    </div>
+
+</main>
+
+
+<script type="module">
+
+    import {
+        initializeApp
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+
+    import {
+        getAuth,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+    import {
+        getFirestore,
+        collection,
+        getDocs
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+
+    const firebaseConfig = {
+
+        apiKey: "AIzaSyC9aGDaQe7ZW3RbJTvKXpBd03_NksKtupw",
+
+        authDomain: "war-clan-b6bc1.firebaseapp.com",
+
+        projectId: "war-clan-b6bc1",
+
+        storageBucket: "war-clan-b6bc1.firebasestorage.app",
+
+        messagingSenderId: "628328045014",
+
+        appId: "1:628328045014:web:88b4030e29f536e4afac77",
+
+        measurementId: "G-NXV3EJJRZE"
+
+    };
+
+
+    const app =
+        initializeApp(firebaseConfig);
+
+    const auth =
+        getAuth(app);
+
+    const db =
+        getFirestore(app);
+
+
+    const ranking =
+        document.getElementById("ranking");
+
+
+    onAuthStateChanged(auth, async (user) => {
+
+        if (!user) {
+
+            window.location.href =
+                "index.html";
+
+            return;
+        }
+
+
+        try {
+
+            const snapshot =
+                await getDocs(
+                    collection(db, "players")
+                );
+
+
+            const players = [];
+
+
+            snapshot.forEach((doc) => {
+
+                const data = doc.data();
+
+                players.push({
+
+                    name: data.name || "Unknown",
+
+                    points: Number(data.points) || 0,
+
+                    wins: Number(data.wins) || 0
+
+                });
+
+            });
+
+
+            // ترتيب اللاعبين حسب النقاط
+            players.sort((a, b) => {
+
+                if (b.points !== a.points) {
+
+                    return b.points - a.points;
+
+                }
+
+                return b.wins - a.wins;
+
+            });
+
+
+            if (players.length === 0) {
+
+                ranking.innerHTML = `
+                    <div class="empty">
+                        مازال ما كاين حتى لاعب.
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            ranking.innerHTML = "";
+
+
+            players.forEach((player, index) => {
+
+                const position =
+                    index + 1;
+
+
+                const row =
+                    document.createElement("div");
+
+                row.className =
+                    "player";
+
+
+                row.innerHTML = `
+
+                    <div class="position">
+                        #${position}
+                    </div>
+
+                    <div class="name">
+                        ${escapeHTML(player.name)}
+                    </div>
+
+                    <div class="wins">
+                        ${player.wins} Wins
+                    </div>
+
+                    <div class="points">
+                        <strong>
+                            ${player.points}
+                        </strong>
+                        PTS
+                    </div>
+
+                `;
+
+
+                ranking.appendChild(row);
+
+            });
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            ranking.innerHTML = `
+                <div class="empty">
+                    وقع مشكل فتحميل الترتيب ❌
+                </div>
+            `;
+
+        }
+
+    });
+
+
+    function escapeHTML(text) {
+
+        return String(text)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+
+    }
+
+
+    window.goBack = function () {
+
+        window.location.href =
+            "dashboard.html";
+
+    };
+
+</script>
+
+</body>
+</html>

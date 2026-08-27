@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WAR CLAN - Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #080808;
+            color: white;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 25px;
+            border-bottom: 1px solid #292929;
+            background: #101010;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .player {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #888;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #151515;
+            border: 1px solid #292929;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .card span {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .card h2 {
+            margin-top: 10px;
+            font-size: 30px;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .menu button {
+            padding: 22px;
+            background: #151515;
+            color: white;
+            border: 1px solid #292929;
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .menu button:hover {
+            background: #202020;
+        }
+
+        .menu strong {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 7px;
+        }
+
+        .menu small {
+            color: #888;
+        }
+
+        .logout {
+            margin-top: 25px;
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #333;
+            background: transparent;
+            color: #aaa;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .logout:hover {
+            color: white;
+            background: #151515;
+        }
+
+        #loading {
+            text-align: center;
+            margin-top: 100px;
+            color: #888;
+        }
+
+        @media (max-width: 700px) {
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .menu {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loading">
+        Loading WAR CLAN...
+    </div>
+
+    <div id="app" style="display:none;">
+
+        <header class="topbar">
+
+            <div class="logo">
+                WAR
+            </div>
+
+            <div class="player">
+                👤 <span id="playerName">...</span>
+            </div>
+
+        </header>
+
+
+        <main class="container">
+
+            <div class="welcome">
+
+                <h1>
+                    Welcome back, <span id="welcomeName">Player</span> 👋
+                </h1>
+
+                <p>
+                    WAR eFOOTBALL CLAN
+                </p>
+
+            </div>
+
+
+            <section class="cards">
+
+                <div class="card">
+
+                    <span>POINTS</span>
+
+                    <h2 id="points">
+                        0
+                    </h2>
+
+                </div>
+
+
+                <div class="card">
+
+                    <span>RANK</span>
+
+                    <h2 id="rank">
+                        -
+                    </h2>
+
+                </div>
+
+
+                <div class="card">
+
+                    <span>WINS</span>
+
+                    <h2 id="wins">
+                        0
+                    </h2>
+
+                </div>
+
+            </section>
+
+
+            <section class="menu">
+
+                <button onclick="goResults()">
+
+                    <strong>⚽ Results</strong>
+
+                    <small>
+                        Add and view your matches
+                    </small>
+
+                </button>
+
+
+                <button onclick="goRanking()">
+
+                    <strong>🏆 Ranking</strong>
+
+                    <small>
+                        View WAR Clan ranking
+                    </small>
+
+                </button>
+
+
+                <button onclick="goAI()">
+
+                    <strong>🤖 AI Formation</strong>
+
+                    <small>
+                        Analyze your eFootball formation
+                    </small>
+
+                </button>
+
+
+                <!-- ADMIN - MODIFIED -->
+
+                <button onclick="goAdmin()">
+
+                    <strong>🛡️ Admin</strong>
+
+                    <small>
+                        Management panel
+                    </small>
+
+                </button>
+
+            </section>
+
+
+            <button class="logout" id="logoutBtn">
+                🚪 Logout
+            </button>
+
+        </main>
+
+    </div>
+
+
+<script type="module">
+
+    // ==========================================
+    // FIREBASE
+    // ==========================================
+
+    import {
+        initializeApp
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+
+    import {
+        getAuth,
+        onAuthStateChanged,
+        signOut
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+    import {
+        getFirestore,
+        doc,
+        getDoc,
+        collection,
+        getDocs
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+
+    const firebaseConfig = {
+
+        apiKey: "AIzaSyC9aGDaQe7ZW3RbJTvKXpBd03_NksKtupw",
+
+        authDomain: "war-clan-b6bc1.firebaseapp.com",
+
+        projectId: "war-clan-b6bc1",
+
+        storageBucket: "war-clan-b6bc1.firebasestorage.app",
+
+        messagingSenderId: "628328045014",
+
+        appId: "1:628328045014:web:88b4030e29f536e4afac77",
+
+        measurementId: "G-NXV3EJJRZE"
+
+    };
+
+
+    const app =
+        initializeApp(firebaseConfig);
+
+
+    const auth =
+        getAuth(app);
+
+
+    const db =
+        getFirestore(app);
+
+
+    // ==========================================
+    // AUTH CHECK
+    // ==========================================
+
+    onAuthStateChanged(auth, async (user) => {
+
+        if (!user) {
+
+            window.location.href =
+                "index.html";
+
+            return;
+        }
+
+
+        try {
+
+            const playerRef =
+                doc(db, "players", user.uid);
+
+
+            const playerSnap =
+                await getDoc(playerRef);
+
+
+            if (!playerSnap.exists()) {
+
+                alert(
+                    "Player data not found."
+                );
+
+                await signOut(auth);
+
+                window.location.href =
+                    "index.html";
+
+                return;
+            }
+
+
+            const player =
+                playerSnap.data();
+
+
+            document.getElementById(
+                "playerName"
+            ).textContent =
+                player.name;
+
+
+            document.getElementById(
+                "welcomeName"
+            ).textContent =
+                player.name;
+
+
+            document.getElementById(
+                "points"
+            ).textContent =
+                player.points || 0;
+
+
+            document.getElementById(
+                "wins"
+            ).textContent =
+                player.wins || 0;
+
+
+            // دابا الترتيب مؤقتاً
+            document.getElementById(
+                "rank"
+            ).textContent =
+                "-";
+
+
+            document.getElementById(
+                "loading"
+            ).style.display =
+                "none";
+
+
+            document.getElementById(
+                "app"
+            ).style.display =
+                "block";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                "وقع مشكل فقراءة بيانات اللاعب."
+            );
+        }
+
+    });
+
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
+
+    document.getElementById(
+        "logoutBtn"
+    ).addEventListener("click", async () => {
+
+        await signOut(auth);
+
+        window.location.href =
+            "index.html";
+
+    });
+
+
+    // ==========================================
+    // NAVIGATION
+    // ==========================================
+
+    window.goResults = function () {
+
+        window.location.href =
+            "results.html";
+
+    };
+
+
+    window.goRanking = function () {
+
+        window.location.href =
+            "ranking.html";
+
+    };
+
+
+    window.goAI = function () {
+
+        window.location.href =
+            "ai.html";
+
+    };
+
+
+    // ==========================================
+    // ADMIN
+    // ==========================================
+
+    window.goAdmin = function () {
+
+        window.location.href =
+            "admin.html";
+
+    };
+
+</script>
+
+</body>
+</html>

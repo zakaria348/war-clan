@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WAR CLAN - Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #080808;
+            color: white;
+        }
+
+        .box {
+            width: 90%;
+            max-width: 420px;
+            background: #151515;
+            padding: 30px;
+            border-radius: 18px;
+            border: 1px solid #333;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 48px;
+            letter-spacing: 4px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #888;
+            margin-bottom: 28px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 14px;
+            border-radius: 9px;
+            border: 1px solid #333;
+            background: #0c0c0c;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: white;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #ddd;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 16px;
+            min-height: 22px;
+            font-size: 14px;
+        }
+
+        .info {
+            margin-top: 20px;
+            color: #666;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h1>WAR</h1>
+
+    <p class="subtitle">
+        eFOOTBALL CLAN
+    </p>
+
+    <input
+        type="password"
+        id="clanPassword"
+        placeholder="Clan Password"
+    >
+
+    <input
+        type="text"
+        id="playerName"
+        placeholder="Player Name"
+        maxlength="20"
+        autocomplete="username"
+    >
+
+    <input
+        type="password"
+        id="playerPassword"
+        placeholder="Personal Password"
+        minlength="6"
+        autocomplete="current-password"
+    >
+
+    <button id="continueBtn">
+        CONTINUE
+    </button>
+
+    <p id="message"></p>
+
+    <p class="info">
+        أول مرة تدخل؟ الحساب غادي يتصاوب تلقائياً.
+        <br>
+        من بعد دخل بنفس الاسم والـPassword.
+    </p>
+
+</div>
+
+
+<script type="module">
+
+    // ==============================
+    // FIREBASE IMPORTS
+    // ==============================
+
+    import {
+        initializeApp
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+
+    import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+    import {
+        getFirestore,
+        doc,
+        setDoc,
+        getDoc,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+
+    // ==============================
+    // FIREBASE CONFIG
+    // ==============================
+
+    const firebaseConfig = {
+
+        apiKey: "AIzaSyC9aGDaQe7ZW3RbJTvKXpBd03_NksKtupw",
+
+        authDomain: "war-clan-b6bc1.firebaseapp.com",
+
+        projectId: "war-clan-b6bc1",
+
+        storageBucket: "war-clan-b6bc1.firebasestorage.app",
+
+        messagingSenderId: "628328045014",
+
+        appId: "1:628328045014:web:88b4030e29f536e4afac77",
+
+        measurementId: "G-NXV3EJJRZE"
+
+    };
+
+
+    // ==============================
+    // INITIALIZE FIREBASE
+    // ==============================
+
+    const app =
+        initializeApp(firebaseConfig);
+
+    const auth =
+        getAuth(app);
+
+    const db =
+        getFirestore(app);
+
+
+    // ==============================
+    // CLAN PASSWORD
+    // ==============================
+
+    const CLAN_PASSWORD = "WAR2026";
+
+
+    // ==============================
+    // ELEMENTS
+    // ==============================
+
+    const clanPassword =
+        document.getElementById("clanPassword");
+
+    const playerName =
+        document.getElementById("playerName");
+
+    const playerPassword =
+        document.getElementById("playerPassword");
+
+    const continueBtn =
+        document.getElementById("continueBtn");
+
+    const message =
+        document.getElementById("message");
+
+
+    // ==============================
+    // SHOW MESSAGE
+    // ==============================
+
+    function showMessage(text, success = false) {
+
+        message.textContent = text;
+
+        message.style.color =
+            success ? "#55ff55" : "#ff5555";
+
+    }
+
+
+    // ==============================
+    // CLEAN PLAYER NAME
+    // ==============================
+
+    function normalizeName(name) {
+
+        return name
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, " ");
+
+    }
+
+
+    // ==============================
+    // CREATE INTERNAL EMAIL
+    // ==============================
+
+    function createInternalEmail(name) {
+
+        const cleanName =
+            normalizeName(name)
+                .replace(/[^a-z0-9]/g, "");
+
+        return cleanName + "@war-clan.local";
+
+    }
+
+
+    // ==============================
+    // GO TO DASHBOARD
+    // ==============================
+
+    function goDashboard() {
+
+        // التحويل المباشر
+        window.location.replace("./dashboard.html");
+
+    }
+
+
+    // ==============================
+    // LOGIN / REGISTER
+    // ==============================
+
+    continueBtn.addEventListener(
+        "click",
+        async function () {
+
+            const clan =
+                clanPassword.value.trim();
+
+            const name =
+                playerName.value.trim();
+
+            const password =
+                playerPassword.value;
+
+
+            // ------------------------------
+            // EMPTY FIELDS
+            // ------------------------------
+
+            if (!clan || !name || !password) {
+
+                showMessage(
+                    "عمر جميع الخانات."
+                );
+
+                return;
+            }
+
+
+            // ------------------------------
+            // CLAN PASSWORD
+            // ------------------------------
+
+            if (clan !== CLAN_PASSWORD) {
+
+                showMessage(
+                    "Clan Password غلط ❌"
+                );
+
+                return;
+            }
+
+
+            // ------------------------------
+            // NAME
+            // ------------------------------
+
+            if (name.length < 2) {
+
+                showMessage(
+                    "الاسم خاصو يكون فيه جوج حروف على الأقل."
+                );
+
+                return;
+            }
+
+
+            // ------------------------------
+            // PASSWORD
+            // ------------------------------
+
+            if (password.length < 6) {
+
+                showMessage(
+                    "Password خاصو يكون فيه 6 حروف أو أكثر."
+                );
+
+                return;
+            }
+
+
+            continueBtn.disabled = true;
+
+            continueBtn.textContent =
+                "PLEASE WAIT...";
+
+
+            try {
+
+                const email =
+                    createInternalEmail(name);
+
+
+                // ==================================
+                // TRY LOGIN FIRST
+                // ==================================
+
+                try {
+
+                    const loginResult =
+                        await signInWithEmailAndPassword(
+                            auth,
+                            email,
+                            password
+                        );
+
+
+                    const uid =
+                        loginResult.user.uid;
+
+
+                    const playerRef =
+                        doc(
+                            db,
+                            "players",
+                            uid
+                        );
+
+
+                    const playerSnap =
+                        await getDoc(playerRef);
+
+
+                    if (!playerSnap.exists()) {
+
+                        await setDoc(
+                            playerRef,
+                            {
+                                name: name.trim(),
+                                nameLower: normalizeName(name),
+                                points: 0,
+                                wins: 0,
+                                losses: 0,
+                                draws: 0,
+                                createdAt: serverTimestamp()
+                            }
+                        );
+
+                    }
+
+
+                    const playerData =
+                        playerSnap.exists()
+                            ? playerSnap.data()
+                            : { name: name.trim() };
+
+
+                    localStorage.setItem(
+                        "warPlayerName",
+                        playerData.name || name.trim()
+                    );
+
+                    localStorage.setItem(
+                        "warPlayerUID",
+                        uid
+                    );
+
+
+                    showMessage(
+                        "مرحبا بعودتك " +
+                        (playerData.name || name) +
+                        " ✅",
+                        true
+                    );
+
+
+                    // التحويل مباشرة
+                    setTimeout(
+                        goDashboard,
+                        300
+                    );
+
+
+                    return;
+
+                } catch (loginError) {
+
+                    // الحساب غير موجود
+                    if (
+                        loginError.code !==
+                            "auth/user-not-found" &&
+                        loginError.code !==
+                            "auth/invalid-credential" &&
+                        loginError.code !==
+                            "auth/invalid-login-credentials"
+                    ) {
+
+                        throw loginError;
+
+                    }
+
+                }
+
+
+                // ==================================
+                // CREATE NEW ACCOUNT
+                // ==================================
+
+                const registerResult =
+                    await createUserWithEmailAndPassword(
+                        auth,
+                        email,
+                        password
+                    );
+
+
+                const uid =
+                    registerResult.user.uid;
+
+
+                // ==================================
+                // SAVE PLAYER
+                // ==================================
+
+                await setDoc(
+                    doc(
+                        db,
+                        "players",
+                        uid
+                    ),
+                    {
+                        name: name.trim(),
+
+                        nameLower:
+                            normalizeName(name),
+
+                        points: 0,
+
+                        wins: 0,
+
+                        losses: 0,
+
+                        draws: 0,
+
+                        createdAt:
+                            serverTimestamp()
+                    }
+                );
+
+
+                // ==================================
+                // SAVE LOCAL DATA
+                // ==================================
+
+                localStorage.setItem(
+                    "warPlayerName",
+                    name.trim()
+                );
+
+                localStorage.setItem(
+                    "warPlayerUID",
+                    uid
+                );
+
+
+                showMessage(
+                    "الحساب تصاوب بنجاح 🎉",
+                    true
+                );
+
+
+                // التحويل مباشرة
+                setTimeout(
+                    goDashboard,
+                    500
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Firebase Error:",
+                    error
+                );
+
+
+                if (
+                    error.code ===
+                    "auth/email-already-in-use"
+                ) {
+
+                    showMessage(
+                        "هاد الاسم راه مستعمل من قبل ❌"
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "auth/weak-password"
+                ) {
+
+                    showMessage(
+                        "Password خاصو يكون 6 حروف أو أكثر."
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "permission-denied"
+                ) {
+
+                    showMessage(
+                        "Firestore مازال ما تسمحاتش بالكتابة."
+                    );
+
+                }
+
+                else {
+
+                    showMessage(
+                        "وقع مشكل. شوف Console."
+                    );
+
+                    console.error(
+                        error.code,
+                        error.message
+                    );
+
+                }
+
+            }
+
+
+            continueBtn.disabled = false;
+
+            continueBtn.textContent =
+                "CONTINUE";
+
+        }
+    );
+
+</script>
+
+</body>
+</html>
